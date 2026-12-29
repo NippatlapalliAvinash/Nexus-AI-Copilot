@@ -1,0 +1,91 @@
+{
+ "points": [
+  {
+   "metric": "dbLatency",
+   "value": 10,
+   "ts": 0
+  },
+  {
+   "metric": "dbLatency",
+   "value": 10,
+   "ts": 1
+  },
+  {
+   "metric": "dbLatency",
+   "value": 10,
+   "ts": 2
+  },
+  {
+   "metric": "dbLatency",
+   "value": 10,
+   "ts": 3
+  },
+  {
+   "metric": "dbLatency",
+   "value": 10,
+   "ts": 4
+  },
+  {
+   "metric": "dbLatency",
+   "value": 10,
+   "ts": 5
+  },
+  {
+   "metric": "dbLatency",
+   "value": 10,
+   "ts": 6
+  },
+  {
+   "metric": "dbLatency",
+   "value": 10,
+   "ts": 7
+  },
+  {
+   "metric": "dbLatency",
+   "value": 100,
+   "ts": 8
+  },
+  {
+   "metric": "dbLatency",
+   "value": 100,
+   "ts": 9
+  },
+  {
+   "metric": "dbLatency",
+   "value": 100,
+   "ts": 10
+  },
+  {
+   "metric": "dbLatency",
+   "value": 100,
+   "ts": 11
+  },
+  {
+   "metric": "dbLatency",
+   "value": 100,
+   "ts": 12
+  },
+  {
+   "metric": "dbLatency",
+   "value": 100,
+   "ts": 13
+  },
+  {
+   "metric": "dbLatency",
+   "value": 100,
+   "ts": 14
+  },
+  {
+   "metric": "dbLatency",
+   "value": 100,
+   "ts": 15
+  }
+ ],
+ "logs": [
+  {
+   "ts": 9,
+   "level": "ERROR",
+   "msg": "slow query 2400 ms: seq scan on orders"
+  }
+ ]
+}

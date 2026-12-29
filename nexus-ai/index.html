@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS AI V3 — Autonomous Root Cause Intelligence</title>
+  <meta name="description" content="NEXUS AI read-only holographic root cause investigation platform with live anomaly detection, 5 coordinated AI agents, traceable evidence, and calibrated confidence." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <!-- Cinematic 3D Scroll Hero Intro -->
+  <section class="hero-scroll-intro" id="heroScrollIntro" aria-label="NEXUS AI 3D Investigation Sequence">
+    <div class="hero-scroll-sticky">
+      <canvas id="heroSequenceCanvas"></canvas>
+      <img id="heroSequenceFallback" class="hero-sequence-fallback" src="hero-frames/ezgif-frame-001.jpg" alt="NEXUS AI 3D Forensic Investigation" hidden />
+
+      <!-- Top Floating Hover Board (Website Guide) -->
+      <div class="hero-hover-board glass" id="heroHoverBoard">
+        <div class="hover-board-left">
+          <span class="brand-tile hover-tile">N</span>
+          <div class="hover-board-title">
+            <span class="hover-board-kicker">NEXUS AI · INTERACTIVE GUIDE</span>
+            <span class="hover-board-sub">Scroll to run the 3D investigation · Zero mutations · Read-only RCA</span>
+          </div>
+        </div>
+        <div class="hover-board-guides">
+          <span class="guide-chip">1. Upload Logs / ZIP</span>
+          <span class="guide-chip">2. 5-Agent Diagnosis</span>
+          <span class="guide-chip">3. Human Approval Gate</span>
+          <a href="#diagnostics" class="guide-jump-btn">Open Dashboard &darr;</a>
+        </div>
+      </div>
+
+      <!-- Side Scroll-Synced Steps Rail -->
+      <aside class="hero-side-steps glass" id="heroSideSteps" aria-label="Investigation Walkthrough Steps">
+        <div class="side-steps-header">
+          <span class="side-steps-label">WORKFLOW STEPS</span>
+          <span class="side-steps-counter" id="heroStepCounter">01 / 06</span>
+        </div>
+        <div class="side-steps-progress-track">
+          <div class="side-steps-progress-fill" id="heroStepProgress"></div>
+        </div>
+        <div class="side-steps-viewport">
+          <div class="side-steps-track" id="heroStepsTrack">
+            <button type="button" class="side-step-card is-active" data-step="0">
+              <span class="step-num">01</span>
+              <span class="step-body">
+                <span class="step-title">Project Ingest</span>
+                <span class="step-desc">Upload CSV, JSON, LOG, or ZIP bundles in strict read-only mode.</span>
+              </span>
+            </button>
+            <button type="button" class="side-step-card" data-step="1">
+              <span class="step-num">02</span>
+              <span class="step-body">
+                <span class="step-title">4-Layer Mapping</span>
+                <span class="step-desc">Telemetry organizes across Frontend, Backend, DB, and Server.</span>
+              </span>
+            </button>
+            <button type="button" class="side-step-card" data-step="2">
+              <span class="step-num">03</span>
+              <span class="step-body">
+                <span class="step-title">AI Agent Scan</span>
+                <span class="step-desc">Observer &amp; Investigator agents run IsolationForest anomaly checks.</span>
+              </span>
+            </button>
+            <button type="button" class="side-step-card" data-step="3">
+              <span class="step-num">04</span>
+              <span class="step-body">
+                <span class="step-title">Anomaly Detection</span>
+                <span class="step-desc">Isolates root cause signals and traces exact source evidence.</span>
+              </span>
+            </button>
+            <button type="button" class="side-step-card" data-step="4">
+              <span class="step-num">05</span>
+              <span class="step-body">
+                <span class="step-title">Calibrated Diagnosis</span>
+                <span class="step-desc">Validator scores confidence and ranks alternative hypotheses.</span>
+              </span>
+            </button>
+            <button type="button" class="side-step-card" data-step="5">
+              <span class="step-num">06</span>
+              <span class="step-body">
+                <span class="step-title">Human Approval Gate</span>
+                <span class="step-desc">Review remediation &amp; rollback plan — zero auto-execution.</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="hero-scroll-fade" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <div class="app-shell" id="appShell">
+    <!-- Top Navigation -->
+    <header class="header">
+      <a href="#diagnostics" class="brand" aria-label="NEXUS AI Home">
+        <span class="brand-tile">N</span>
+        <span class="wordmark-wrap">
+          <span class="wordmark">NEXUS</span>
+          <span class="wordmark-ai">AI</span>
+        </span>
+      </a>
+
+      <button type="button" class="mobile-nav-toggle btn-header glass" id="mobileNavToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="primaryNav">&#9776;</button>
+
+      <nav class="nav" id="primaryNav" aria-label="Primary">
+        <a href="#diagnostics">Investigations</a>
+        <a href="#holoGrid">3D Layers</a>
+        <a href="#agents">Agents</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#auditSection">Audit Ledger</a>
+        <button type="button" id="btnToggleBackend">FastAPI Backend</button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="status-pill"><span class="status-dot"></span>Read-Only Mode</span>
+        <button type="button" class="btn-header glass" id="btnNewScan">Reset</button>
+      </div>
+    </header>
+
+    <!-- Strict Read-Only Guardrail Banner -->
+    <div class="readonly-banner" role="note">
+      <div class="readonly-left">
+        <span class="readonly-tag"><span class="status-dot ok"></span>Strict Read-Only Architecture</span>
+        <span class="readonly-sep">·</span>
+        <span>Zero mutations, restarts, deletes, deploys, or writes. Cryptographically audited client-side &amp; FastAPI-ready.</span>
+      </div>
+      <div class="readonly-right">
+        <span class="mono-chip" id="writesCounter">0 WRITES</span>
+        <span class="mono-chip is-teal" id="integrityChip">SHA-256: STANDBY</span>
+      </div>
+    </div>
+
+    <!-- Hero Command Header -->
+    <section class="hero-top" id="diagnostics">
+      <div>
+        <h1 class="headline">Autonomous root cause intelligence<br />in strict read-only mode.</h1>
+        <p class="subline">
+          Upload real logs, CSV/JSON telemetry, source files, or ZIP bundles — or stream live telemetry across
+          <strong>Frontend</strong>, <strong>Backend</strong>, <strong>Database</strong>, and <strong>Server</strong>
+          layers with 5 coordinated AI agents and calibrated confidence.
+        </p>
+      </div>
+
+      <div class="controls-row">
+        <div class="mode-tabs" role="tablist" aria-label="Console view">
+          <button type="button" class="mode-tab is-active" id="tabIncident" role="tab" aria-selected="true">Incident Console</button>
+          <button type="button" class="mode-tab" id="tabBackend" role="tab" aria-selected="false">FastAPI + IsoForest</button>
+        </div>
+        <button type="button" class="btn-ghost" id="btnLiveSim">
+          <span class="btn-dot"></span>Start Live Telemetry
+        </button>
+        <div class="export-group">
+          <button type="button" class="btn-ghost" id="btnExportMd" title="Export Markdown report">Export .md</button>
+          <button type="button" class="btn-ghost" id="btnExportJson" title="Export JSON report">Export .json</button>
+          <button type="button" class="btn-ghost" id="btnExportHtml" title="Export standalone HTML report">Export .html</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Holographic 3-Column Command Center -->
+    <section class="holo-grid" id="holoGrid">
+      <!-- Left Rail: Scenarios & Live Fault Injection -->
+      <aside class="holo-side-col">
+        <div class="holo-card">
+          <div class="holo-card-title"><span>Incident Scenarios</span><span class="count-pill">5</span></div>
+          <div id="demoPills">
+            <button type="button" class="holo-list-item demo-pill" data-demo="frontend">
+              <span class="holo-item-main">
+                <span class="holo-item-name">L1 Frontend Leak</span>
+                <span class="holo-item-sub">Heap slope &amp; hydration drift</span>
+              </span>
+              <span class="holo-dot" style="background:#38bdf8;box-shadow:0 0 10px #38bdf8"></span>
+            </button>
+            <button type="button" class="holo-list-item demo-pill" data-demo="backend">
+              <span class="holo-item-main">
+                <span class="holo-item-name">L2 Auth Race</span>
+                <span class="holo-item-sub">Concurrent 5xx collision</span>
+              </span>
+              <span class="holo-dot" style="background:#a78bfa;box-shadow:0 0 10px #a78bfa"></span>
+            </button>
+            <button type="button" class="holo-list-item demo-pill" data-demo="database">
+              <span class="holo-item-main">
+                <span class="holo-item-name">L3 DB Lock &amp; Pool</span>
+                <span class="holo-item-sub">Seq scan &amp; queue stall</span>
+              </span>
+              <span class="holo-dot" style="background:#f59e0b;box-shadow:0 0 10px #f59e0b"></span>
+            </button>
+            <button type="button" class="holo-list-item demo-pill" data-demo="server">
+              <span class="holo-item-main">
+                <span class="holo-item-name">L4 Heap OOM</span>
+                <span class="holo-item-sub">cgroup RAM spike &amp; lag</span>
+              </span>
+              <span class="holo-dot" style="background:#ff4d6d;box-shadow:0 0 10px #ff4d6d"></span>
+            </button>
+            <button type="button" class="holo-list-item demo-pill" data-demo="uncertain">
+              <span class="holo-item-main">
+                <span class="holo-item-name">Insufficient Evidence</span>
+                <span class="holo-item-sub">Uncertainty guard demo</span>
+              </span>
+              <span class="holo-dot" style="background:#94a3b8;box-shadow:0 0 10px #94a3b8"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="holo-card">
+          <div class="holo-card-title"><span>Live Fault Injector</span><span class="count-pill is-live-tag" id="simModeTag">OFF</span></div>
+          <p class="rail-note">Inject a real spike into the active live stream to test live IsolationForest detection:</p>
+          <div class="inject-grid">
+            <button type="button" class="inject-btn" data-inject="frontend">L1 Leak</button>
+            <button type="button" class="inject-btn" data-inject="backend">L2 5xx</button>
+            <button type="button" class="inject-btn" data-inject="database">L3 DB</button>
+            <button type="button" class="inject-btn" data-inject="server">L4 OOM</button>
+          </div>
+        </div>
+
+        <div class="holo-card">
+          <div class="holo-card-title"><span>Read-Only Lock</span><span class="count-pill is-ok">ACTIVE</span></div>
+          <div class="holo-list-item is-selected static-item">
+            <span class="holo-item-main">
+              <span class="holo-item-name">Audit-Only Inspector</span>
+              <span class="holo-item-sub">Zero writes · In-memory parse</span>
+            </span>
+            <span class="holo-dot" style="background:#34d399;box-shadow:0 0 10px #34d399"></span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center: 3D Holographic Architecture Stage + Upload + Pipeline -->
+      <div class="holo-center-stage">
+        <div class="holo-frame" id="holoFrame">
+          <canvas class="ambient-canvas" id="ambientCanvas" aria-hidden="true"></canvas>
+          <div class="holo-scanline" aria-hidden="true"></div>
+
+          <div class="holo-top-bar">
+            <div class="holo-badge"><span class="status-dot"></span>NEXUS HOLOGRAPHIC RCA</div>
+            <div class="holo-controls">
+              <label class="explode-ctrl" title="Explode software layers">
+                <span>Explode</span>
+                <input type="range" id="explodeRange" min="0.5" max="1.75" step="0.05" value="1" />
+              </label>
+              <button type="button" class="mini-btn" id="btnAutoSpin" title="Toggle auto orbit">Orbit</button>
+              <button type="button" class="mini-btn" id="btnZoomOut" title="Zoom out">−</button>
+              <button type="button" class="mini-btn" id="btnZoomIn" title="Zoom in">+</button>
+              <button type="button" class="mini-btn" id="btnResetCam" title="Reset 3D camera">Reset</button>
+            </div>
+          </div>
+
+          <div class="stack-stage" id="stackStage" title="Drag to orbit 3D architecture · Click any layer to investigate">
+            <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+            <div class="holo-pedestal" aria-hidden="true">
+              <div class="pedestal-ring r1"></div>
+              <div class="pedestal-ring r2"></div>
+              <div class="pedestal-ring r3"></div>
+            </div>
+            <div class="stack-glow"></div>
+
+            <div class="iso-stack" id="isoStack">
+              <!-- Layer 1: Frontend -->
+              <div class="layer" data-layer="frontend" role="button" tabindex="0" aria-label="Layer 1 Frontend">
+                <div class="layer-head">
+                  <span class="layer-badge">L1 · Frontend</span>
+                  <span class="layer-status" data-status="frontend">Nominal</span>
+                </div>
+                <div class="layer-body">
+                  <div class="layer-name">Frontend</div>
+                  <div class="layer-desc">SPA · Hydration · RUM · DOM</div>
+                  <div class="layer-nodes">
+                    <span>UI Shell</span><span>Router</span><span>RUM</span><span>SSR</span>
+                  </div>
+                </div>
+                <div class="layer-bars" data-bars="frontend">
+                  <span style="height:35%"></span><span style="height:52%"></span><span style="height:40%"></span><span style="height:68%"></span><span style="height:45%"></span><span style="height:55%"></span>
+                </div>
+              </div>
+
+              <!-- Layer 2: Backend -->
+              <div class="layer" data-layer="backend" role="button" tabindex="0" aria-label="Layer 2 Backend">
+                <div class="layer-head">
+                  <span class="layer-badge">L2 · Backend</span>
+                  <span class="layer-status" data-status="backend">Nominal</span>
+                </div>
+                <div class="layer-body">
+                  <div class="layer-name">Backend</div>
+                  <div class="layer-desc">FastAPI · Auth · Mesh · API</div>
+                  <div class="layer-nodes">
+                    <span>Gateway</span><span>Auth</span><span>Orders</span><span>Queue</span>
+                  </div>
+                </div>
+                <div class="layer-bars" data-bars="backend">
+                  <span style="height:48%"></span><span style="height:60%"></span><span style="height:42%"></span><span style="height:75%"></span><span style="height:50%"></span><span style="height:62%"></span>
+                </div>
+              </div>
+
+              <!-- Layer 3: Database -->
+              <div class="layer" data-layer="database" role="button" tabindex="0" aria-label="Layer 3 Database">
+                <div class="layer-head">
+                  <span class="layer-badge">L3 · Database</span>
+                  <span class="layer-status" data-status="database">Nominal</span>
+                </div>
+                <div class="layer-body">
+                  <div class="layer-name">Database</div>
+                  <div class="layer-desc">SQLite / Postgres · Locks · Pool</div>
+                  <div class="layer-nodes">
+                    <span>Pool</span><span>Writer</span><span>Planner</span><span>Index</span>
+                  </div>
+                </div>
+                <div class="layer-bars" data-bars="database">
+                  <span style="height:40%"></span><span style="height:56%"></span><span style="height:66%"></span><span style="height:44%"></span><span style="height:58%"></span><span style="height:46%"></span>
+                </div>
+              </div>
+
+              <!-- Layer 4: Server -->
+              <div class="layer" data-layer="server" role="button" tabindex="0" aria-label="Layer 4 Server">
+                <div class="layer-head">
+                  <span class="layer-badge">L4 · Server</span>
+                  <span class="layer-status" data-status="server">Nominal</span>
+                </div>
+                <div class="layer-body">
+                  <div class="layer-name">Server</div>
+                  <div class="layer-desc">CPU · Heap · cgroup · Kernel</div>
+                  <div class="layer-nodes">
+                    <span>cgroup</span><span>CPU</span><span>Loop</span><span>Disk</span>
+                  </div>
+                </div>
+                <div class="layer-bars" data-bars="server">
+                  <span style="height:38%"></span><span style="height:46%"></span><span style="height:62%"></span><span style="height:50%"></span><span style="height:70%"></span><span style="height:54%"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="holo-bottom-bar">
+            <div class="holo-hint">Drag to orbit · Ctrl+Scroll zoom · Click layer to inspect</div>
+            <div class="holo-callout" id="holoCallout">Select a scenario, drop real telemetry/code, or start live streaming to isolate the root layer.</div>
+          </div>
+
+          <div class="holo-pills-row">
+            <div class="holo-pill-box">READ-ONLY</div>
+            <div class="holo-pill-box">CALIBRATED</div>
+            <div class="holo-pill-box">TRACEABLE</div>
+          </div>
+        </div>
+
+        <!-- Real File Dropzone -->
+        <label class="dropzone" for="fileInput" id="dropzone">
+          <input type="file" id="fileInput" accept=".json,.csv,.log,.txt,.zip,.js,.jsx,.ts,.tsx,.py,.sql,.html,.yaml,.yml" />
+          <div class="dz-icon" aria-hidden="true">↑</div>
+          <div class="dz-text">
+            <div class="dz-title" id="dzTitle">Drop real telemetry (.json/.csv/.log), source code, or .zip bundle</div>
+            <div class="dz-sub" id="dzSub">Parsed strictly in memory · IsolationForest + static code scan + 5-agent RCA · Sample files in /samples/</div>
+          </div>
+          <span class="dz-btn">Investigate</span>
+        </label>
+
+        <!-- 7-Stage Pipeline Bar -->
+        <div class="scan-panel glass" aria-live="polite">
+          <div class="scan-top">
+            <span class="scan-step" id="scanStep">Standby — select a scenario, upload a file, or start Live Telemetry</span>
+            <span class="scan-pct" id="scanPct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="fetch-stream" id="fetchStream">
+            <div class="fetch-node" data-stage="ingest">1. Ingest</div>
+            <div class="fetch-node" data-stage="sklearn">2. IsoForest</div>
+            <div class="fetch-node" data-stage="observer">3. Observer</div>
+            <div class="fetch-node" data-stage="investigator">4. Investigator</div>
+            <div class="fetch-node" data-stage="correlation">5. Correlation</div>
+            <div class="fetch-node" data-stage="diagnostic">6. Diagnostic</div>
+            <div class="fetch-node" data-stage="validator">7. Validator</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Rail: Layer Health Ranking + Capabilities + Quick Prompts -->
+      <aside class="holo-side-col">
+        <div class="holo-card">
+          <div class="holo-card-title"><span>Layer Attribution</span><span class="count-pill">4 Layers</span></div>
+          <div class="layer-bars-list" id="layerAttribution">
+            <div class="attr-row" data-attr="frontend"><span class="attr-label">L1 Frontend</span><div class="attr-track"><div class="attr-fill" style="width:0%;background:#38bdf8"></div></div><span class="attr-val">0.0</span></div>
+            <div class="attr-row" data-attr="backend"><span class="attr-label">L2 Backend</span><div class="attr-track"><div class="attr-fill" style="width:0%;background:#a78bfa"></div></div><span class="attr-val">0.0</span></div>
+            <div class="attr-row" data-attr="database"><span class="attr-label">L3 Database</span><div class="attr-track"><div class="attr-fill" style="width:0%;background:#f59e0b"></div></div><span class="attr-val">0.0</span></div>
+            <div class="attr-row" data-attr="server"><span class="attr-label">L4 Server</span><div class="attr-track"><div class="attr-fill" style="width:0%;background:#ff4d6d"></div></div><span class="attr-val">0.0</span></div>
+          </div>
+        </div>
+
+        <div class="holo-card">
+          <div class="holo-card-title"><span>Pipeline Capabilities</span><span class="count-pill">Real</span></div>
+          <div class="cap-item"><strong>IsolationForest (64 trees)</strong><span>Real JS multivariate anomaly scoring</span></div>
+          <div class="cap-item"><strong>ZIP &amp; Source Scanner</strong><span>In-memory DecompressionStream + AST rules</span></div>
+          <div class="cap-item"><strong>Uncertainty Guard</strong><span>Downgrades &amp; withholds weak verdicts</span></div>
+        </div>
+
+        <div class="holo-card">
+          <div class="holo-card-title"><span>Quick Prompts</span><span class="count-pill">Copilot</span></div>
+          <button type="button" class="holo-list-item quick-prompt" data-prompt="Summarize root cause & confidence">
+            <span class="holo-item-main"><span class="holo-item-name">Root cause &amp; confidence</span><span class="holo-item-sub">Calibration breakdown</span></span>
+          </button>
+          <button type="button" class="holo-list-item quick-prompt" data-prompt="Show supporting evidence">
+            <span class="holo-item-main"><span class="holo-item-name">Supporting evidence</span><span class="holo-item-sub">IDs, timestamps &amp; sources</span></span>
+          </button>
+          <button type="button" class="holo-list-item quick-prompt" data-prompt="Show safe remediation patch">
+            <span class="holo-item-main"><span class="holo-item-name">Safe remediation</span><span class="holo-item-sub">Non-executable review patch</span></span>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Warnings Banner (when real upload falls back / synthesizes) -->
+    <div class="warn-banner" id="warningsBanner" hidden></div>
+
+    <!-- KPI Stats Row -->
+    <section class="stats-row glass">
+      <div><div class="stat-num" id="statLayers">4 / 4</div><div class="stat-label">Read-Only Layers</div></div>
+      <div><div class="stat-num is-teal" id="statIssues">0</div><div class="stat-label">IsoForest Anomalies</div></div>
+      <div><div class="stat-num" id="statRisk">--</div><div class="stat-label">Calibrated Confidence</div></div>
+      <div><div class="stat-num is-teal" id="statEvidence">0</div><div class="stat-label">Traceable Evidence</div></div>
+      <div><div class="stat-num" id="statRunId">STANDBY</div><div class="stat-label">Audit Run ID</div></div>
+    </section>
+
+    <!-- Primary Diagnosis & Confidence Calibration Cards -->
+    <section class="cards-grid">
+      <article class="diag-card glass" id="faultCard">
+        <div class="diag-head">
+          <span class="diag-kicker" id="faultKicker">Root Cause Diagnosis</span>
+          <span class="sev-badge" id="faultSeverity">Standby</span>
+        </div>
+        <h2 class="diag-title" id="faultTitle">Awaiting telemetry, file upload, or live stream</h2>
+        <code class="diag-loc" id="faultLocation">Dependency trace: --</code>
+        <p class="diag-text" id="faultReason">Run any incident scenario, upload real `.json`, `.csv`, `.log`, source code, or `.zip` bundle, or start Live Telemetry to trigger all five coordinated AI agents.</p>
+        <div class="diag-subblock" id="altBlock" hidden>
+          <div class="mini-label">Alternative Explanations Considered</div>
+          <ul class="alt-list" id="altList"></ul>
+        </div>
+        <div class="card-footer-actions">
+          <button type="button" class="card-action" id="btnAskFix">Inspect Safe Remediation Patch &rarr;</button>
+          <button type="button" class="card-action is-secondary" id="btnVerifySteps" hidden>View Verification Steps</button>
+        </div>
+      </article>
+
+      <article class="diag-card glass" id="riskCard">
+        <div class="diag-head">
+          <span class="diag-kicker">Evidence Calibration &amp; Uncertainty Guard</span>
+          <span class="sev-badge" id="riskLevel">Nominal</span>
+        </div>
+        <div class="conf-layout">
+          <div class="conf-ring-wrap">
+            <svg class="conf-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle class="ring-fg" id="confRingFg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+            </svg>
+            <div class="conf-ring-label">
+              <strong id="riskScore">--</strong>
+              <span>CONF.</span>
+            </div>
+          </div>
+          <div class="conf-details">
+            <h2 class="diag-title" id="riskSummary">No active incident</h2>
+            <div class="calib-bar"><span>Evidence Coverage</span><div class="calib-track"><div class="calib-fill" id="barCoverage"></div></div><code id="valCoverage">--</code></div>
+            <div class="calib-bar"><span>Cross-Layer Correlation</span><div class="calib-track"><div class="calib-fill violet" id="barCorrelation"></div></div><code id="valCorrelation">--</code></div>
+            <div class="calib-bar"><span>Anomaly Signal Strength</span><div class="calib-track"><div class="calib-fill amber" id="barSignal"></div></div><code id="valSignal">--</code></div>
+            <div class="risk-mini-meta">
+              <span>IsoForest Min: <code id="riskBlast">--</code></span>
+              <span>Writes: <code id="riskImpact">0</code></span>
+            </div>
+          </div>
+        </div>
+        <div class="penalty-row" id="penaltyRow" hidden></div>
+      </article>
+    </section>
+
+    <!-- Five Coordinated AI Agents -->
+    <section class="section-block" id="agents">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Coordinated 5-Agent Investigation Pipeline</h2>
+          <p class="section-sub">Click any agent card to inspect its live structured output, timings, and decision rationale.</p>
+        </div>
+        <span class="mono-chip" id="agentsStatusChip">5 / 5 IDLE</span>
+      </div>
+      <div class="agent-grid">
+        <button type="button" class="agent-card glass" data-agent-card="observer">
+          <div class="agent-top"><span class="agent-state" id="agState-observer">Idle</span><span class="agent-time" id="agTime-observer">--</span></div>
+          <span class="agent-name">Observer Agent</span>
+          <span class="agent-note" id="agNote-observer">Monitors CPU, heap, latency, pool &amp; 5xx spikes with z-score + slope.</span>
+        </button>
+        <button type="button" class="agent-card glass" data-agent-card="investigator">
+          <div class="agent-top"><span class="agent-state" id="agState-investigator">Idle</span><span class="agent-time" id="agTime-investigator">--</span></div>
+          <span class="agent-name">Investigator Agent</span>
+          <span class="agent-note" id="agNote-investigator">Collects traceable logs, trace IDs &amp; static code findings.</span>
+        </button>
+        <button type="button" class="agent-card glass" data-agent-card="correlation">
+          <div class="agent-top"><span class="agent-state" id="agState-correlation">Idle</span><span class="agent-time" id="agTime-correlation">--</span></div>
+          <span class="agent-name">Correlation Agent</span>
+          <span class="agent-note" id="agNote-correlation">Computes Pearson correlation &amp; causal layer attribution.</span>
+        </button>
+        <button type="button" class="agent-card glass" data-agent-card="diagnostic">
+          <div class="agent-top"><span class="agent-state" id="agState-diagnostic">Idle</span><span class="agent-time" id="agTime-diagnostic">--</span></div>
+          <span class="agent-name">Diagnostic Agent</span>
+          <span class="agent-note" id="agNote-diagnostic">Synthesizes root cause, alternatives &amp; safe patches.</span>
+        </button>
+        <button type="button" class="agent-card glass" data-agent-card="validator">
+          <div class="agent-top"><span class="agent-state" id="agState-validator">Idle</span><span class="agent-time" id="agTime-validator">--</span></div>
+          <span class="agent-name">Evidence Validator</span>
+          <span class="agent-note" id="agNote-validator">Calibrates confidence; enforces honesty/uncertainty gate.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Metric Correlation Chart & Traceable Evidence Panel -->
+    <section class="workbench-grid" id="evidence">
+      <div class="panel-box glass">
+        <div class="panel-title-row">
+          <div>
+            <span class="panel-title">Live Telemetry Correlation</span>
+            <p class="panel-sub">Red bands denote real IsolationForest anomaly detections. Click legend chips to toggle series.</p>
+          </div>
+          <div class="legend-chips" id="chartLegend"></div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="metricsChart"></canvas>
+          <div class="chart-tooltip" id="chartTooltip"></div>
+        </div>
+        <div class="corr-pills" id="corrPairs"></div>
+      </div>
+
+      <div class="panel-box glass">
+        <div class="panel-title-row">
+          <span class="panel-title">Traceable Evidence &amp; Timeline</span>
+          <span class="sev-badge" id="evidenceCount">0 Records</span>
+        </div>
+        <div class="ev-toolbar">
+          <input type="search" id="evSearch" class="ev-search" placeholder="Filter by ID, trace, source, or keyword..." />
+          <select id="evLayerFilter" class="ev-select" aria-label="Filter evidence by layer">
+            <option value="all">All layers</option>
+            <option value="frontend">L1 Frontend</option>
+            <option value="backend">L2 Backend</option>
+            <option value="database">L3 Database</option>
+            <option value="server">L4 Server</option>
+          </select>
+          <select id="evLevelFilter" class="ev-select" aria-label="Filter evidence by severity">
+            <option value="all">All levels</option>
+            <option value="ERROR">ERROR/FATAL</option>
+            <option value="WARN">WARN</option>
+            <option value="INFO">INFO</option>
+          </select>
+        </div>
+        <div class="evidence-list" id="evidenceList">
+          <div class="evidence-item empty">No evidence records ingested yet. Run a scenario or drop a file above.</div>
+        </div>
+        <div class="mini-label">Investigation Execution Timeline</div>
+        <div class="timeline" id="timelineList"></div>
+      </div>
+    </section>
+
+    <!-- Read-Only Audit Ledger -->
+    <section class="panel-box glass" id="auditSection">
+      <div class="panel-title-row">
+        <div>
+          <span class="panel-title">Cryptographic Read-Only Audit Ledger</span>
+          <p class="panel-sub">Every investigation is fingerprinted locally with SHA-256 and recorded with zero target writes.</p>
+        </div>
+        <button type="button" class="btn-ghost" id="btnClearAudit">Clear Ledger</button>
+      </div>
+      <div class="audit-table-wrap">
+        <table class="audit-table">
+          <thead>
+            <tr><th>Run ID</th><th>Timestamp</th><th>Source</th><th>Layer</th><th>Status</th><th>Conf.</th><th>Anom.</th><th>SHA-256 Prefix</th></tr>
+          </thead>
+          <tbody id="auditBody">
+            <tr><td colspan="8" class="audit-empty">No audited runs yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FastAPI + Scikit-learn Companion Backend Drawer -->
+    <section class="backend-drawer glass" id="backendDrawer">
+      <div class="panel-title-row">
+        <div>
+          <span class="panel-title">Companion Backend — FastAPI · Scikit-learn IsolationForest · SQLite Read-Only</span>
+          <p class="panel-sub">Saved alongside this app at <code>backend/main.py</code>. Run with <code>uvicorn main:app --reload --port 8000</code>.</p>
+        </div>
+        <button type="button" class="btn-ghost" id="btnDownloadPy">Download main.py</button>
+      </div>
+      <pre class="code-pre" id="backendCodePreview"></pre>
+    </section>
+
+    <footer class="footer">
+      <span><strong>NEXUS AI</strong> — Built by Team Kanerasi · IIT Madras Hackathon · <span class="mono-chip is-teal">V3 Hardened</span></span>
+      <span class="footer-right"><span class="status-dot ok"></span>STRICT READ-ONLY · ZERO MUTATIONS</span>
+    </footer>
+  </div>
+
+  <!-- Agent Output Inspector Modal -->
+  <div class="modal-backdrop" id="agentModal" hidden>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <span class="diag-kicker" id="modalKicker">Agent Trace</span>
+          <h3 id="modalTitle">Agent Details</h3>
+        </div>
+        <button type="button" class="chat-close" id="modalClose" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating NEXUS Copilot -->
+  <button type="button" class="chat-fab" id="chatFab">
+    <span class="fab-dot"></span>NEXUS Copilot
+  </button>
+  <aside class="chat-panel" id="chatPanel" aria-label="NEXUS Copilot">
+    <div class="chat-header">
+      <div class="chat-brand">
+        <span class="chat-avatar">N</span>
+        <div>
+          <div class="chat-title">NEXUS Copilot</div>
+          <div class="chat-context" id="chatContext">Grounded in read-only evidence</div>
+        </div>
+      </div>
+      <button type="button" class="chat-close" id="chatClose" aria-label="Close Copilot">&times;</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg msg-bot">Strict read-only copilot online. Ask about <strong>root cause</strong>, <strong>confidence breakdown</strong>, <strong>evidence IDs</strong>, <strong>alternatives</strong>, or <strong>manual remediation patches</strong>.</div>
+    </div>
+    <div class="chat-chips">
+      <button type="button" class="chip" data-prompt="Summarize root cause & confidence">Confidence</button>
+      <button type="button" class="chip" data-prompt="Show supporting evidence">Evidence</button>
+      <button type="button" class="chip" data-prompt="Show alternative explanations">Alternatives</button>
+      <button type="button" class="chip" data-prompt="Show safe remediation patch">Patch</button>
+      <button type="button" class="chip" data-prompt="Show verification steps">Verify</button>
+    </div>
+    <div class="voice-bar" id="voiceBar" data-mode="off" hidden>
+      <button type="button" class="voice-orb" id="voiceOrb" aria-label="Interrupt or stop voice"></button>
+      <span id="voiceStatus" aria-live="polite"></span>
+      <label><input type="checkbox" id="voiceBarge" /> Headphones on: interrupt by speaking</label>
+    </div>
+    <form class="chat-input-row" id="chatForm">
+      <button type="button" class="chat-send" id="voiceMic" aria-label="Voice mode" aria-pressed="false">🎙</button>
+      <input type="text" class="chat-input" id="chatInput" placeholder="Ask about evidence, correlation, or patch..." autocomplete="off" />
+      <button type="submit" class="chat-send" aria-label="Send">&rarr;</button>
+    </form>
+  </aside>
+
+  <script src="hero-scroll.js"></script>
+  <script src="engine.js"></script>
+  <script src="charts.js"></script>
+  <script src="holo3d.js"></script>
+  <script src="app.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="voice.js"></script>
+  <script src="realmode.js"></script>
+  <script src="approval.js"></script>
+  <script src="eval_center.js"></script>
+</body>
+</html>

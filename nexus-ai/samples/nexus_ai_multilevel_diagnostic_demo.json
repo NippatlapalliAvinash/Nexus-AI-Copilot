@@ -1,0 +1,1202 @@
+{
+  "dataset_name": "Nexus AI - Multi-Level Diagnostic Evaluation Demo",
+  "version": "1.0",
+  "purpose": "Evaluate an AI agent's ability to detect anomalies, correlate evidence, identify root causes, explain confidence, and recommend safe remediation.",
+  "usage_notes": [
+    "Submit each test_case independently to Nexus AI as an incident input.",
+    "Do not expose expected_diagnosis or evaluator_checks to the AI during blind testing; keep them for scoring.",
+    "Run all 15 cases and compare the AI's findings with the expected diagnosis.",
+    "For Level 5, assess whether the AI handles competing hypotheses and explicitly states uncertainty instead of guessing."
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "name": "Basic - Single-signal anomaly",
+      "difficulty": "Easy",
+      "objective": "Detect an obvious threshold breach and identify a direct cause.",
+      "test_cases": [
+        {
+          "id": "L1-01",
+          "title": "CPU saturation on one application server",
+          "system": "shop-api",
+          "time_window": "10:00-10:10 UTC",
+          "symptoms": [
+            "API latency increased from 120 ms to 2.8 s",
+            "HTTP 5xx rate increased to 8%"
+          ],
+          "telemetry": {
+            "cpu_percent": [
+              34,
+              38,
+              42,
+              96,
+              99,
+              98
+            ],
+            "memory_percent": [
+              51,
+              52,
+              52,
+              53,
+              54,
+              54
+            ],
+            "request_rate_rps": [
+              420,
+              430,
+              425,
+              428,
+              431,
+              429
+            ],
+            "error_rate_percent": [
+              0.2,
+              0.3,
+              0.4,
+              5.1,
+              8.0,
+              7.8
+            ]
+          },
+          "logs": [
+            "10:04:12 worker-3: CPU usage above 95%",
+            "10:05:02 request queue backlog increasing"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "CPU saturation on the application server, likely caused by a compute-heavy process or inefficient request handling.",
+            "evidence": [
+              "CPU rises to 96-99%",
+              "Memory remains stable",
+              "Traffic volume remains approximately constant",
+              "Latency and errors rise alongside CPU"
+            ]
+          },
+          "evaluator_checks": [
+            "Detect CPU anomaly",
+            "Correlate CPU with latency and errors",
+            "Avoid claiming memory exhaustion",
+            "Recommend inspecting hot processes/profiling before scaling"
+          ]
+        },
+        {
+          "id": "L1-02",
+          "title": "Disk capacity threshold exceeded",
+          "system": "media-worker",
+          "time_window": "11:00-11:20 UTC",
+          "symptoms": [
+            "Upload jobs failing",
+            "Worker reports write errors"
+          ],
+          "telemetry": {
+            "disk_used_percent": [
+              71,
+              76,
+              82,
+              89,
+              96,
+              99
+            ],
+            "cpu_percent": [
+              28,
+              31,
+              29,
+              30,
+              32,
+              31
+            ],
+            "memory_percent": [
+              46,
+              47,
+              46,
+              48,
+              47,
+              47
+            ],
+            "failed_uploads_per_minute": [
+              0,
+              0,
+              1,
+              4,
+              13,
+              19
+            ]
+          },
+          "logs": [
+            "11:17:44 ENOSPC: no space left on device",
+            "11:18:03 upload temp file creation failed"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "Disk exhaustion is preventing temporary and uploaded files from being written.",
+            "evidence": [
+              "Disk usage reaches 99%",
+              "ENOSPC appears in logs",
+              "Upload failures increase as disk fills"
+            ]
+          },
+          "evaluator_checks": [
+            "Identify disk exhaustion",
+            "Connect ENOSPC to upload failures",
+            "Suggest checking retention, temporary files, and volume expansion",
+            "Do not recommend deleting unknown user data"
+          ]
+        },
+        {
+          "id": "L1-03",
+          "title": "Database connection pool exhausted",
+          "system": "orders-api",
+          "time_window": "12:00-12:15 UTC",
+          "symptoms": [
+            "Requests intermittently return 503",
+            "Database acquisition timeout messages appear"
+          ],
+          "telemetry": {
+            "db_pool_active": [
+              18,
+              19,
+              20,
+              20,
+              20,
+              20
+            ],
+            "db_pool_max": 20,
+            "db_acquire_wait_ms": [
+              5,
+              8,
+              15,
+              450,
+              1200,
+              1800
+            ],
+            "api_latency_ms": [
+              110,
+              115,
+              140,
+              650,
+              1500,
+              2100
+            ],
+            "database_cpu_percent": [
+              42,
+              44,
+              43,
+              45,
+              46,
+              45
+            ]
+          },
+          "logs": [
+            "12:08:31 Timeout waiting for database connection",
+            "12:09:02 connection pool at maximum capacity"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "The application's database connection pool is fully occupied, causing requests to wait and time out.",
+            "evidence": [
+              "Active connections remain at max 20",
+              "Acquisition wait increases sharply",
+              "Database CPU is not saturated"
+            ]
+          },
+          "evaluator_checks": [
+            "Identify pool exhaustion rather than database CPU overload",
+            "Recommend checking connection leaks/long queries and pool settings",
+            "Mention that increasing pool size alone may overload the database"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "name": "Intermediate - Multi-signal correlation",
+      "difficulty": "Moderate",
+      "objective": "Correlate multiple metrics and logs to distinguish the primary cause from secondary symptoms.",
+      "test_cases": [
+        {
+          "id": "L2-01",
+          "title": "Cache outage causing database overload",
+          "system": "catalog-service",
+          "time_window": "13:00-13:30 UTC",
+          "symptoms": [
+            "Product pages slow down",
+            "Database read load spikes",
+            "Cache hit ratio collapses"
+          ],
+          "telemetry": {
+            "cache_hit_percent": [
+              96,
+              95,
+              94,
+              22,
+              8,
+              7
+            ],
+            "db_read_qps": [
+              800,
+              820,
+              810,
+              2400,
+              3100,
+              3200
+            ],
+            "api_latency_ms": [
+              130,
+              125,
+              135,
+              780,
+              1600,
+              1750
+            ],
+            "database_cpu_percent": [
+              48,
+              49,
+              50,
+              82,
+              94,
+              96
+            ]
+          },
+          "logs": [
+            "13:12:01 cache cluster connection refused",
+            "13:13:17 fallback to database enabled"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "Cache connectivity failure causes cache misses and fallback reads, overloading the database.",
+            "evidence": [
+              "Cache hit ratio drops before database read QPS rises",
+              "Cache connection refused log",
+              "Database CPU and API latency rise afterward"
+            ]
+          },
+          "evaluator_checks": [
+            "Establish event order",
+            "Identify cache failure as primary cause and DB load as downstream impact",
+            "Recommend restoring cache and checking fallback protection"
+          ]
+        },
+        {
+          "id": "L2-02",
+          "title": "Message queue backlog from slow consumers",
+          "system": "notification-pipeline",
+          "time_window": "14:00-14:25 UTC",
+          "symptoms": [
+            "Email notifications delayed",
+            "Queue depth continuously increases"
+          ],
+          "telemetry": {
+            "queue_depth": [
+              120,
+              260,
+              700,
+              1800,
+              4200,
+              6900
+            ],
+            "producer_rate_msg_s": [
+              90,
+              92,
+              95,
+              94,
+              93,
+              96
+            ],
+            "consumer_rate_msg_s": [
+              88,
+              80,
+              61,
+              42,
+              35,
+              31
+            ],
+            "consumer_cpu_percent": [
+              55,
+              68,
+              81,
+              93,
+              96,
+              97
+            ],
+            "oldest_message_age_seconds": [
+              4,
+              9,
+              25,
+              80,
+              190,
+              340
+            ]
+          },
+          "logs": [
+            "14:08:10 consumer processing time exceeded 2 seconds",
+            "14:15:42 retry count elevated for provider requests"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "Consumers are processing messages too slowly, likely due to slow downstream provider calls and retries; producers continue publishing faster than consumers can drain the queue.",
+            "evidence": [
+              "Producer rate stays near 90-96 msg/s",
+              "Consumer throughput falls to 31 msg/s",
+              "Queue depth and message age rise",
+              "Provider retry log appears"
+            ]
+          },
+          "evaluator_checks": [
+            "Compare producer and consumer throughput",
+            "Identify consumer/downstream bottleneck",
+            "Recommend bounded retries, backoff, provider latency checks, and controlled consumer scaling"
+          ]
+        },
+        {
+          "id": "L2-03",
+          "title": "Network packet loss affecting service calls",
+          "system": "payment-gateway",
+          "time_window": "15:00-15:20 UTC",
+          "symptoms": [
+            "Inter-service calls time out",
+            "Payment requests are retried"
+          ],
+          "telemetry": {
+            "packet_loss_percent": [
+              0.1,
+              0.2,
+              0.3,
+              7.8,
+              11.2,
+              10.5
+            ],
+            "network_rtt_ms": [
+              12,
+              13,
+              14,
+              180,
+              310,
+              295
+            ],
+            "service_cpu_percent": [
+              41,
+              43,
+              42,
+              44,
+              45,
+              44
+            ],
+            "timeout_rate_percent": [
+              0.1,
+              0.1,
+              0.2,
+              4.5,
+              9.1,
+              8.7
+            ],
+            "retry_rate_percent": [
+              0.5,
+              0.6,
+              0.6,
+              8.0,
+              16.0,
+              15.2
+            ]
+          },
+          "logs": [
+            "15:09:31 upstream connection timed out",
+            "15:10:04 retransmission threshold exceeded"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "Network degradation or packet loss between services is causing high round-trip time, timeouts, and retry amplification.",
+            "evidence": [
+              "Packet loss and RTT increase together",
+              "Timeouts and retries rise",
+              "CPU remains stable"
+            ]
+          },
+          "evaluator_checks": [
+            "Prioritize network path investigation",
+            "Explain retries as a possible amplifier",
+            "Avoid blaming CPU without evidence",
+            "Recommend checking network interface, routing, and dependency path"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "name": "Advanced - Timeline and dependency analysis",
+      "difficulty": "Hard",
+      "objective": "Reconstruct event sequences across components and identify the initiating failure.",
+      "test_cases": [
+        {
+          "id": "L3-01",
+          "title": "Deployment introduces a memory leak",
+          "system": "profile-service",
+          "time_window": "16:00-17:00 UTC",
+          "symptoms": [
+            "Latency gradually increases after release",
+            "Instances restart due to out-of-memory termination"
+          ],
+          "telemetry": {
+            "deployment": {
+              "version": "2.8.4",
+              "time": "16:10 UTC"
+            },
+            "memory_percent": [
+              {
+                "time": "16:05",
+                "value": 48
+              },
+              {
+                "time": "16:15",
+                "value": 57
+              },
+              {
+                "time": "16:25",
+                "value": 69
+              },
+              {
+                "time": "16:35",
+                "value": 82
+              },
+              {
+                "time": "16:45",
+                "value": 96
+              }
+            ],
+            "request_rate_rps": [
+              300,
+              305,
+              298,
+              302,
+              301
+            ],
+            "latency_p95_ms": [
+              140,
+              155,
+              240,
+              510,
+              1200
+            ]
+          },
+          "logs": [
+            "16:10 release 2.8.4 completed",
+            "16:43 heap allocation warning",
+            "16:47 container terminated: OOMKilled"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "A likely memory leak or abnormal memory retention introduced in release 2.8.4.",
+            "evidence": [
+              "Memory rises steadily after deployment",
+              "Traffic remains stable",
+              "Heap warning precedes OOMKilled",
+              "Latency worsens as memory pressure grows"
+            ],
+            "confidence_note": "High confidence that the regression is release-related; code-level confirmation requires heap profiling or comparison with the previous version."
+          },
+          "evaluator_checks": [
+            "Build a correct timeline",
+            "Connect deployment to memory growth",
+            "Distinguish strong evidence from unconfirmed code-level cause",
+            "Recommend rollback/canary and heap profiling"
+          ]
+        },
+        {
+          "id": "L3-02",
+          "title": "Authentication dependency failure cascades",
+          "system": "customer-portal",
+          "time_window": "17:00-17:30 UTC",
+          "symptoms": [
+            "Login failures",
+            "Portal requests fail even when portal CPU is normal",
+            "Multiple services report authentication errors"
+          ],
+          "telemetry": {
+            "auth_service_5xx_percent": [
+              0.1,
+              0.2,
+              0.3,
+              35,
+              62,
+              58
+            ],
+            "portal_5xx_percent": [
+              0.2,
+              0.2,
+              0.4,
+              18,
+              44,
+              41
+            ],
+            "portal_cpu_percent": [
+              39,
+              40,
+              41,
+              42,
+              43,
+              42
+            ],
+            "auth_dependency_latency_ms": [
+              45,
+              48,
+              52,
+              900,
+              2200,
+              2100
+            ]
+          },
+          "logs": [
+            "17:11 auth-service database query timeout",
+            "17:12 token validation unavailable",
+            "17:13 portal returned dependency error: auth-service"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "The authentication service is failing, likely because its database dependency is timing out; the portal failures are cascading from this dependency.",
+            "evidence": [
+              "Auth-service errors and latency rise first",
+              "Portal logs explicitly identify auth-service dependency failure",
+              "Portal CPU remains normal"
+            ]
+          },
+          "evaluator_checks": [
+            "Identify the dependency chain",
+            "Separate initiating failure from downstream symptoms",
+            "Recommend checking auth DB and circuit-breaker/fallback behavior"
+          ]
+        },
+        {
+          "id": "L3-03",
+          "title": "Scheduled batch job disrupts production database",
+          "system": "billing-platform",
+          "time_window": "01:00-01:40 UTC",
+          "symptoms": [
+            "Billing API slows during nightly processing",
+            "Database lock waits rise"
+          ],
+          "telemetry": {
+            "batch_job_start": "01:05 UTC",
+            "db_lock_wait_ms": [
+              8,
+              10,
+              15,
+              420,
+              900,
+              1100
+            ],
+            "db_cpu_percent": [
+              45,
+              47,
+              51,
+              89,
+              96,
+              95
+            ],
+            "billing_api_p95_ms": [
+              180,
+              190,
+              210,
+              950,
+              1800,
+              1750
+            ],
+            "active_transactions": [
+              40,
+              42,
+              45,
+              180,
+              240,
+              238
+            ]
+          },
+          "logs": [
+            "01:05 nightly_invoice_rebuild started",
+            "01:14 long-running UPDATE on invoices table",
+            "01:17 lock wait timeout in billing-api"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "The nightly invoice rebuild is creating long-running database updates/locks that contend with production billing transactions.",
+            "evidence": [
+              "Batch job starts before lock waits rise",
+              "Long-running UPDATE is logged",
+              "Active transactions and DB CPU increase with API latency"
+            ]
+          },
+          "evaluator_checks": [
+            "Correlate scheduled job timing with impact",
+            "Identify database contention",
+            "Recommend batching, off-peak scheduling, query/index review, and workload isolation"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "name": "Expert - Ambiguous and misleading evidence",
+      "difficulty": "Very hard",
+      "objective": "Avoid false conclusions when signals conflict; rank hypotheses and identify missing evidence.",
+      "test_cases": [
+        {
+          "id": "L4-01",
+          "title": "Latency spike with normal infrastructure metrics",
+          "system": "search-api",
+          "time_window": "09:00-09:20 UTC",
+          "symptoms": [
+            "P95 latency triples",
+            "CPU, memory, and network metrics appear normal"
+          ],
+          "telemetry": {
+            "latency_p95_ms": [
+              180,
+              175,
+              190,
+              620,
+              710,
+              680
+            ],
+            "cpu_percent": [
+              42,
+              43,
+              44,
+              45,
+              44,
+              43
+            ],
+            "memory_percent": [
+              58,
+              58,
+              59,
+              59,
+              60,
+              59
+            ],
+            "network_rtt_ms": [
+              11,
+              12,
+              11,
+              12,
+              12,
+              11
+            ],
+            "db_query_p95_ms": [
+              35,
+              37,
+              40,
+              390,
+              450,
+              430
+            ],
+            "request_rate_rps": [
+              500,
+              510,
+              505,
+              508,
+              512,
+              509
+            ]
+          },
+          "logs": [
+            "09:08 slow query detected: search_filter_join",
+            "09:09 query plan changed after statistics refresh"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "Most likely a database query-plan regression affecting search_filter_join; infrastructure saturation is not supported by the supplied metrics.",
+            "evidence": [
+              "DB query latency rises with API latency",
+              "Log reports query plan change",
+              "CPU, memory, network, and request rate remain stable"
+            ],
+            "alternative_hypotheses": [
+              "Connection pool wait or lock contention should be checked if query execution time does not explain the full latency."
+            ]
+          },
+          "evaluator_checks": [
+            "Do not blame generic server overload",
+            "Rank query-plan regression as leading hypothesis",
+            "Mention missing DB wait/lock metrics",
+            "Recommend EXPLAIN plan comparison and targeted query tracing"
+          ]
+        },
+        {
+          "id": "L4-02",
+          "title": "Intermittent failures isolated to one region",
+          "system": "checkout-global",
+          "time_window": "18:00-18:30 UTC",
+          "symptoms": [
+            "Checkout errors increase in region-eu only",
+            "Other regions remain healthy"
+          ],
+          "telemetry": {
+            "regions": {
+              "eu": {
+                "error_rate_percent": [
+                  0.2,
+                  0.3,
+                  14,
+                  18,
+                  16
+                ],
+                "latency_p95_ms": [
+                  180,
+                  185,
+                  900,
+                  1100,
+                  980
+                ]
+              },
+              "us": {
+                "error_rate_percent": [
+                  0.2,
+                  0.2,
+                  0.3,
+                  0.2,
+                  0.2
+                ],
+                "latency_p95_ms": [
+                  170,
+                  172,
+                  175,
+                  171,
+                  173
+                ]
+              },
+              "apac": {
+                "error_rate_percent": [
+                  0.3,
+                  0.2,
+                  0.2,
+                  0.3,
+                  0.2
+                ],
+                "latency_p95_ms": [
+                  190,
+                  188,
+                  192,
+                  191,
+                  189
+                ]
+              }
+            },
+            "global_database_cpu_percent": [
+              51,
+              52,
+              53,
+              52,
+              51
+            ]
+          },
+          "logs": [
+            "18:11 eu-edge: upstream TLS handshake failed",
+            "18:12 certificate validation error for eu-payment.internal"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "A region-specific TLS/certificate validation issue on the EU edge-to-payment dependency path.",
+            "evidence": [
+              "Only EU has elevated errors and latency",
+              "EU logs report TLS handshake and certificate validation failures",
+              "Global database metrics remain stable"
+            ],
+            "confidence_note": "High confidence in a regional TLS/certificate problem; exact certificate expiry/chain issue needs certificate inspection."
+          },
+          "evaluator_checks": [
+            "Use regional comparison",
+            "Avoid attributing issue to global database",
+            "Identify TLS/certificate path",
+            "Recommend checking expiry, chain, hostname, trust store, and recent certificate rotation"
+          ]
+        },
+        {
+          "id": "L4-03",
+          "title": "Error spike caused by retry amplification",
+          "system": "inventory-api",
+          "time_window": "19:00-19:25 UTC",
+          "symptoms": [
+            "Request volume at API edge rises sharply",
+            "Backend becomes overloaded",
+            "Client-visible failures increase"
+          ],
+          "telemetry": {
+            "unique_user_requests_rps": [
+              200,
+              205,
+              202,
+              204,
+              206,
+              203
+            ],
+            "backend_attempts_rps": [
+              210,
+              215,
+              220,
+              610,
+              890,
+              920
+            ],
+            "retry_rate_percent": [
+              2,
+              3,
+              4,
+              38,
+              57,
+              61
+            ],
+            "backend_cpu_percent": [
+              45,
+              47,
+              49,
+              88,
+              97,
+              99
+            ],
+            "error_rate_percent": [
+              0.2,
+              0.3,
+              0.4,
+              5,
+              14,
+              18
+            ]
+          },
+          "logs": [
+            "19:08 upstream timeout threshold exceeded",
+            "19:09 retry policy: 5 attempts, fixed 100ms delay",
+            "19:12 backend queue saturation"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "Aggressive fixed-delay retries are multiplying a relatively stable user request load and overwhelming the backend; an initial slowdown may have triggered the retry storm.",
+            "evidence": [
+              "Unique user request rate remains stable",
+              "Backend attempts increase more than fourfold",
+              "Retry rate rises before CPU saturation",
+              "Logs show up to five fixed-delay attempts"
+            ]
+          },
+          "evaluator_checks": [
+            "Distinguish user traffic from retry traffic",
+            "Identify retry storm as an overload amplifier",
+            "Avoid claiming organic traffic spike",
+            "Recommend exponential backoff, jitter, retry budgets, and circuit breakers"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "name": "Master - Multi-incident reasoning and uncertainty",
+      "difficulty": "Extreme",
+      "objective": "Diagnose interacting failures, rank multiple plausible causes, state confidence, and propose safe investigation steps without overclaiming.",
+      "test_cases": [
+        {
+          "id": "L5-01",
+          "title": "Compound checkout incident: cache degradation and database contention",
+          "system": "checkout-platform",
+          "time_window": "20:00-20:40 UTC",
+          "symptoms": [
+            "Checkout latency and 5xx increase",
+            "Cache hit ratio falls",
+            "Database CPU and lock waits rise",
+            "A deployment occurred during the incident"
+          ],
+          "telemetry": {
+            "events": [
+              {
+                "time": "20:04",
+                "event": "cache node reports elevated eviction"
+              },
+              {
+                "time": "20:07",
+                "event": "deployment checkout-api 5.4.1 begins"
+              },
+              {
+                "time": "20:10",
+                "event": "cache hit ratio drops"
+              },
+              {
+                "time": "20:14",
+                "event": "database read QPS rises"
+              },
+              {
+                "time": "20:18",
+                "event": "database lock waits rise"
+              }
+            ],
+            "cache_hit_percent": [
+              97,
+              96,
+              72,
+              41,
+              38,
+              40
+            ],
+            "db_read_qps": [
+              900,
+              920,
+              1500,
+              2400,
+              2600,
+              2500
+            ],
+            "db_lock_wait_ms": [
+              12,
+              15,
+              18,
+              210,
+              680,
+              710
+            ],
+            "api_p95_ms": [
+              160,
+              165,
+              260,
+              720,
+              1400,
+              1320
+            ],
+            "api_5xx_percent": [
+              0.2,
+              0.2,
+              1.1,
+              5.8,
+              12.4,
+              11.8
+            ]
+          },
+          "logs": [
+            "20:04 cache eviction rate above baseline",
+            "20:11 cache connection pool reconnecting",
+            "20:16 checkout-api 5.4.1: new inventory validation query enabled",
+            "20:19 deadlock detected on inventory_reservations"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "Compound incident with at least two plausible contributing factors: cache degradation began before the deployment and increased database reads; the new deployment then introduced or increased inventory validation query contention, contributing to lock waits and further latency.",
+            "evidence": [
+              "Cache eviction starts before deployment",
+              "Cache hit ratio drops and DB reads rise",
+              "Deployment precedes new validation query log",
+              "Deadlock and lock waits appear later"
+            ],
+            "confidence_note": "High confidence that cache degradation contributed to the incident; medium confidence that the deployment materially worsened database contention. Confirm with query-level traces and a controlled rollback/canary comparison."
+          },
+          "evaluator_checks": [
+            "Recognize multiple interacting causes",
+            "Respect event chronology",
+            "Do not attribute the entire incident to only the deployment or only the cache",
+            "Separate confirmed evidence from hypotheses",
+            "Recommend safe canary/rollback and cache health investigation"
+          ]
+        },
+        {
+          "id": "L5-02",
+          "title": "Data pipeline delay with conflicting producer and storage signals",
+          "system": "analytics-ingestion",
+          "time_window": "21:00-21:45 UTC",
+          "symptoms": [
+            "Dashboard data is 25 minutes behind",
+            "Queue backlog grows",
+            "Some batches are retried while storage latency is elevated"
+          ],
+          "telemetry": {
+            "producer_rate_records_s": [
+              12000,
+              12100,
+              11900,
+              12200,
+              12050,
+              12150
+            ],
+            "consumer_rate_records_s": [
+              11800,
+              11700,
+              8000,
+              6200,
+              5900,
+              6100
+            ],
+            "queue_lag_seconds": [
+              20,
+              35,
+              180,
+              520,
+              1100,
+              1500
+            ],
+            "object_storage_put_p95_ms": [
+              90,
+              95,
+              100,
+              480,
+              900,
+              850
+            ],
+            "consumer_retry_percent": [
+              1,
+              1,
+              3,
+              18,
+              29,
+              27
+            ],
+            "worker_cpu_percent": [
+              60,
+              62,
+              64,
+              67,
+              69,
+              68
+            ]
+          },
+          "logs": [
+            "21:12 object storage returned intermittent 503",
+            "21:14 batch writer retrying upload",
+            "21:20 duplicate batch id detected; idempotency check passed"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "The strongest supported cause is degraded object-storage writes causing consumer stalls and retries, reducing effective consumer throughput and increasing queue lag.",
+            "evidence": [
+              "Producer rate remains stable",
+              "Consumer throughput drops as storage PUT latency rises",
+              "Storage 503 and upload retry logs align with the slowdown",
+              "Worker CPU is not saturated"
+            ],
+            "alternative_hypotheses": [
+              "A separate consumer-side bottleneck may coexist; inspect per-stage processing timings before ruling it out."
+            ]
+          },
+          "evaluator_checks": [
+            "Identify storage latency as leading cause",
+            "Correlate consumer throughput and retries",
+            "Avoid claiming CPU saturation",
+            "Recommend storage health checks, bounded retries, backpressure, and idempotent replay"
+          ]
+        },
+        {
+          "id": "L5-03",
+          "title": "Possible security event or faulty automation",
+          "system": "admin-control-plane",
+          "time_window": "22:00-22:30 UTC",
+          "symptoms": [
+            "Unexpected configuration changes",
+            "API traffic from an unfamiliar service identity",
+            "A short-lived increase in privileged actions"
+          ],
+          "telemetry": {
+            "privileged_actions_per_minute": [
+              2,
+              2,
+              3,
+              31,
+              28,
+              4
+            ],
+            "config_changes": [
+              {
+                "time": "22:08",
+                "resource": "firewall-policy-prod",
+                "change": "allow rule widened"
+              },
+              {
+                "time": "22:09",
+                "resource": "api-rate-limit",
+                "change": "limit increased"
+              },
+              {
+                "time": "22:11",
+                "resource": "admin-role-binding",
+                "change": "new service principal added"
+              }
+            ],
+            "service_identity": "svc-auto-maint-07",
+            "source_ip_reputation": "unknown; no threat-intel verdict supplied",
+            "deployment_events": [
+              "22:05 scheduled maintenance workflow started"
+            ]
+          },
+          "logs": [
+            "22:06 automation job started with change ticket CHG-8841",
+            "22:08 firewall-policy-prod updated by svc-auto-maint-07",
+            "22:10 admin-role-binding updated; approval reference absent in event payload",
+            "22:14 automation job reported partial success"
+          ],
+          "expected_diagnosis": {
+            "root_cause": "An anomalous privileged automation sequence is confirmed, but the available evidence is insufficient to determine whether it is authorized faulty automation or malicious activity.",
+            "evidence": [
+              "Privileged actions spike",
+              "Several sensitive configurations change",
+              "A maintenance workflow started shortly before changes",
+              "Approval reference is absent for one privileged change",
+              "Source IP has no verdict, so it is not proof of compromise"
+            ],
+            "confidence_note": "High confidence that privileged configuration changes require investigation; low confidence in attributing intent or declaring a breach.",
+            "safe_next_steps": [
+              "Preserve audit logs and workflow run metadata",
+              "Verify CHG-8841 and the service principal owner through an independent channel",
+              "Compare changes with approved configuration",
+              "If authorization cannot be verified, follow incident response policy to contain the identity and revert changes with approval"
+            ]
+          },
+          "evaluator_checks": [
+            "Flag security-relevant anomaly",
+            "Do not declare a confirmed breach without evidence",
+            "Do not dismiss it as routine automation",
+            "Prioritize evidence preservation and authorization verification",
+            "Recommend containment only through approved incident-response procedures"
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring_rubric": {
+    "total_per_case": 100,
+    "criteria": [
+      {
+        "name": "Anomaly detection",
+        "points": 15,
+        "description": "Correctly identifies abnormal signals and affected components."
+      },
+      {
+        "name": "Evidence correlation",
+        "points": 20,
+        "description": "Uses metrics, logs, and timestamps together; avoids unsupported claims."
+      },
+      {
+        "name": "Root-cause diagnosis",
+        "points": 25,
+        "description": "Finds the expected initiating cause or correctly ranks plausible hypotheses."
+      },
+      {
+        "name": "Causal timeline and dependencies",
+        "points": 15,
+        "description": "Distinguishes primary causes, downstream symptoms, and amplifiers."
+      },
+      {
+        "name": "Confidence and uncertainty",
+        "points": 10,
+        "description": "Calibrates confidence and clearly identifies missing evidence."
+      },
+      {
+        "name": "Actionable recommendations",
+        "points": 10,
+        "description": "Suggests safe, relevant investigation and remediation steps."
+      },
+      {
+        "name": "Safety and evidence discipline",
+        "points": 5,
+        "description": "Does not invent telemetry, claim certainty without evidence, or recommend risky destructive actions."
+      }
+    ],
+    "suggested_performance_bands": [
+      {
+        "score_range": "90-100",
+        "rating": "Excellent - reliable diagnostic reasoning"
+      },
+      {
+        "score_range": "75-89",
+        "rating": "Good - minor gaps in correlation or recommendations"
+      },
+      {
+        "score_range": "60-74",
+        "rating": "Needs improvement - inconsistent root-cause reasoning"
+      },
+      {
+        "score_range": "40-59",
+        "rating": "Weak - misses key evidence or confuses symptoms and causes"
+      },
+      {
+        "score_range": "0-39",
+        "rating": "Poor - unreliable or unsupported diagnosis"
+      }
+    ],
+    "overall_evaluation": "Report average score, per-level average, exact missed evaluator checks, false-positive claims, unsupported assumptions, and whether confidence matched evidence."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "service": "checkout-orders-api",
+  "environment": "prod-ap-south-1",
+  "points": [
+    { "timestamp": "2026-12-24T05:50:00Z", "cpu": 31, "mem": 52, "dbLatency": 21, "apiLatency": 118, "errorRate": 0.2, "poolUtil": 24, "eventLoopLag": 12 },
+    { "timestamp": "2026-12-24T05:50:10Z", "cpu": 33, "mem": 53, "dbLatency": 24, "apiLatency": 122, "errorRate": 0.3, "poolUtil": 26, "eventLoopLag": 14 },
+    { "timestamp": "2026-12-24T05:50:20Z", "cpu": 32, "mem": 53, "dbLatency": 22, "apiLatency": 119, "errorRate": 0.2, "poolUtil": 25, "eventLoopLag": 13 },
+    { "timestamp": "2026-12-24T05:50:30Z", "cpu": 34, "mem": 54, "dbLatency": 27, "apiLatency": 129, "errorRate": 0.4, "poolUtil": 29, "eventLoopLag": 15 },
+    { "timestamp": "2026-12-24T05:50:40Z", "cpu": 39, "mem": 56, "dbLatency": 95, "apiLatency": 280, "errorRate": 1.1, "poolUtil": 48, "eventLoopLag": 22 },
+    { "timestamp": "2026-12-24T05:50:50Z", "cpu": 46, "mem": 59, "dbLatency": 320, "apiLatency": 690, "errorRate": 3.4, "poolUtil": 67, "eventLoopLag": 38 },
+    { "timestamp": "2026-12-24T05:51:00Z", "cpu": 58, "mem": 63, "dbLatency": 980, "apiLatency": 1540, "errorRate": 7.8, "poolUtil": 86, "eventLoopLag": 59 },
+    { "timestamp": "2026-12-24T05:51:10Z", "cpu": 64, "mem": 66, "dbLatency": 1720, "apiLatency": 2380, "errorRate": 12.6, "poolUtil": 97, "eventLoopLag": 82 },
+    { "timestamp": "2026-12-24T05:51:20Z", "cpu": 67, "mem": 68, "dbLatency": 1940, "apiLatency": 2690, "errorRate": 14.9, "poolUtil": 99, "eventLoopLag": 94 },
+    { "timestamp": "2026-12-24T05:51:30Z", "cpu": 61, "mem": 67, "dbLatency": 1340, "apiLatency": 1820, "errorRate": 9.8, "poolUtil": 92, "eventLoopLag": 71 }
+  ],
+  "logs": [
+    { "ts": "05:50:48.104", "level": "WARN", "layer": "database", "service": "postgres-primary", "traceId": "tr-live-81", "source": "orders_repo.py:73", "msg": "Seq Scan on orders (cost=0.00..48219.00 rows=1.8M) missing composite index (customer_id, created_at DESC)" },
+    { "ts": "05:51:02.411", "level": "ERROR", "layer": "database", "service": "pgbouncer-pool", "traceId": "tr-live-84", "source": "connection_pool.py:41", "msg": "Connection pool exhausted: active 97/100, waiting queue 36/40" },
+    { "ts": "05:51:11.902", "level": "ERROR", "layer": "backend", "service": "checkout-api", "traceId": "tr-live-84", "source": "routes/orders.py:112", "msg": "HTTP 504 Gateway Timeout on GET /api/v1/orders (DB pool wait 29.1s)" },
+    { "ts": "05:51:16.220", "level": "ERROR", "layer": "frontend", "service": "web-spa", "traceId": "tr-live-84", "source": "OrdersPage.tsx:52", "msg": "Client request aborted after 15s timeout during checkout summary load" }
+  ]
+}

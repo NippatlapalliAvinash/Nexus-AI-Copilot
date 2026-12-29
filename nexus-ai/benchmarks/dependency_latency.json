@@ -1,0 +1,91 @@
+{
+ "points": [
+  {
+   "metric": "apiLatency",
+   "value": 10,
+   "ts": 0
+  },
+  {
+   "metric": "apiLatency",
+   "value": 10,
+   "ts": 1
+  },
+  {
+   "metric": "apiLatency",
+   "value": 10,
+   "ts": 2
+  },
+  {
+   "metric": "apiLatency",
+   "value": 10,
+   "ts": 3
+  },
+  {
+   "metric": "apiLatency",
+   "value": 10,
+   "ts": 4
+  },
+  {
+   "metric": "apiLatency",
+   "value": 10,
+   "ts": 5
+  },
+  {
+   "metric": "apiLatency",
+   "value": 10,
+   "ts": 6
+  },
+  {
+   "metric": "apiLatency",
+   "value": 10,
+   "ts": 7
+  },
+  {
+   "metric": "apiLatency",
+   "value": 100,
+   "ts": 8
+  },
+  {
+   "metric": "apiLatency",
+   "value": 100,
+   "ts": 9
+  },
+  {
+   "metric": "apiLatency",
+   "value": 100,
+   "ts": 10
+  },
+  {
+   "metric": "apiLatency",
+   "value": 100,
+   "ts": 11
+  },
+  {
+   "metric": "apiLatency",
+   "value": 100,
+   "ts": 12
+  },
+  {
+   "metric": "apiLatency",
+   "value": 100,
+   "ts": 13
+  },
+  {
+   "metric": "apiLatency",
+   "value": 100,
+   "ts": 14
+  },
+  {
+   "metric": "apiLatency",
+   "value": 100,
+   "ts": 15
+  }
+ ],
+ "logs": [
+  {
+   "ts": 9,
+   "level": "ERROR",
+   "msg": "upstream payment API timed out"
+  }
+ ]
+}

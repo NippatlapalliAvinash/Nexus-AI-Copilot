@@ -1,0 +1,124 @@
+{
+ "points": [
+  {
+   "timestamp": "2026-12-24T06:00:00Z",
+   "cpu": "28",
+   "mem": "42",
+   "domHeapMb": "115",
+   "dbLatency": "18",
+   "apiLatency": "92",
+   "errorRate": "0.2",
+   "poolUtil": "21",
+   "eventLoopLag": "11",
+   "hydrationErrors": "0"
+  },
+  {
+   "timestamp": "2026-12-24T06:00:10Z",
+   "cpu": "29",
+   "mem": "46",
+   "domHeapMb": "132",
+   "dbLatency": "19",
+   "apiLatency": "95",
+   "errorRate": "0.2",
+   "poolUtil": "22",
+   "eventLoopLag": "12",
+   "hydrationErrors": "0"
+  },
+  {
+   "timestamp": "2026-12-24T06:00:20Z",
+   "cpu": "30",
+   "mem": "51",
+   "domHeapMb": "150",
+   "dbLatency": "18",
+   "apiLatency": "94",
+   "errorRate": "0.3",
+   "poolUtil": "22",
+   "eventLoopLag": "13",
+   "hydrationErrors": "0"
+  },
+  {
+   "timestamp": "2026-12-24T06:00:30Z",
+   "cpu": "29",
+   "mem": "56",
+   "domHeapMb": "168",
+   "dbLatency": "20",
+   "apiLatency": "97",
+   "errorRate": "0.3",
+   "poolUtil": "23",
+   "eventLoopLag": "14",
+   "hydrationErrors": "1"
+  },
+  {
+   "timestamp": "2026-12-24T06:00:40Z",
+   "cpu": "31",
+   "mem": "61",
+   "domHeapMb": "185",
+   "dbLatency": "19",
+   "apiLatency": "96",
+   "errorRate": "0.4",
+   "poolUtil": "22",
+   "eventLoopLag": "16",
+   "hydrationErrors": "1"
+  },
+  {
+   "timestamp": "2026-12-24T06:00:50Z",
+   "cpu": "32",
+   "mem": "66",
+   "domHeapMb": "204",
+   "dbLatency": "19",
+   "apiLatency": "98",
+   "errorRate": "0.4",
+   "poolUtil": "23",
+   "eventLoopLag": "19",
+   "hydrationErrors": "2"
+  },
+  {
+   "timestamp": "2026-12-24T06:01:00Z",
+   "cpu": "31",
+   "mem": "72",
+   "domHeapMb": "224",
+   "dbLatency": "20",
+   "apiLatency": "99",
+   "errorRate": "0.5",
+   "poolUtil": "24",
+   "eventLoopLag": "22",
+   "hydrationErrors": "2"
+  },
+  {
+   "timestamp": "2026-12-24T06:01:10Z",
+   "cpu": "33",
+   "mem": "78",
+   "domHeapMb": "246",
+   "dbLatency": "18",
+   "apiLatency": "96",
+   "errorRate": "0.5",
+   "poolUtil": "23",
+   "eventLoopLag": "25",
+   "hydrationErrors": "3"
+  },
+  {
+   "timestamp": "2026-12-24T06:01:20Z",
+   "cpu": "34",
+   "mem": "84",
+   "domHeapMb": "269",
+   "dbLatency": "21",
+   "apiLatency": "101",
+   "errorRate": "0.6",
+   "poolUtil": "24",
+   "eventLoopLag": "29",
+   "hydrationErrors": "4"
+  },
+  {
+   "timestamp": "2026-12-24T06:01:30Z",
+   "cpu": "35",
+   "mem": "90",
+   "domHeapMb": "295",
+   "dbLatency": "19",
+   "apiLatency": "102",
+   "errorRate": "0.7",
+   "poolUtil": "25",
+   "eventLoopLag": "34",
+   "hydrationErrors": "5"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "logs": [
+  {
+   "raw": "2026-12-24T05:55:01.112Z INFO  [upload-worker] trace_id=tr-oom-10 upload_handler.py:34 Received archive bundle (420MB) \u2014 full in-memory buffering enabled",
+   "origin": "server-oom-incident.log:1"
+  },
+  {
+   "raw": "2026-12-24T05:55:09.408Z WARN  [cgroup-watcher] trace_id=tr-oom-10 deployment.yaml:61 cgroup memory.current reached 1.68GB / 2.00GB limit (84%)",
+   "origin": "server-oom-incident.log:2"
+  },
+  {
+   "raw": "2026-12-24T05:55:15.889Z ERROR [kernel-oom] trace_id=tr-oom-11 memory_monitor.py:19 cgroup memory.current=1.97GB/2.00GB (98.5%) \u2014 OOMKill pressure critical",
+   "origin": "server-oom-incident.log:3"
+  },
+  {
+   "raw": "2026-12-24T05:55:17.204Z ERROR [runtime] trace_id=tr-oom-11 upload_handler.py:52 Event loop lag 4280ms; GC thrashing 91% CPU",
+   "origin": "server-oom-incident.log:4"
+  },
+  {
+   "raw": "2026-12-24T05:55:19.015Z ERROR [api-gateway] trace_id=tr-oom-12 gateway/health.py:21 Readiness probe timeout (503 Service Unavailable)",
+   "origin": "server-oom-incident.log:5"
+  },
+  {
+   "raw": "2026-12-24T05:55:21.550Z WARN  [pgbouncer-pool] trace_id=tr-oom-12 connection_pool.py:31 Secondary hold: 64/100 connections held by stalled host workers",
+   "origin": "server-oom-incident.log:6"
+  }
+ ]
+}
